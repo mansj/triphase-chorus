@@ -1,6 +1,6 @@
 # TriPhase Chorus: facts for the download page
 
-Version 1.0.2 · by Proxi · MIT licence
+Version 1.0.3 · by Proxi · MIT licence
 
 ## Description
 
@@ -16,9 +16,9 @@ The result is the wide, shimmering, slightly noisy ensemble sound of early-80s s
 
 | File | For | What's inside |
 |---|---|---|
-| `TriPhase-Chorus-Windows-Setup.zip` | Windows 10 / 11 | `TriPhase Chorus Setup 1.0.2.exe` (one-click installer: VST3 + VST2, tests itself after installing) and `How to install.txt` |
-| `TriPhase-Chorus-macOS.zip` | macOS 10.13+ | `TriPhase-Chorus-1.0.2.pkg` (installs VST3 + Audio Unit + VST2 for all users), the bundles for manual install, `INSTALL.txt` |
-| `triphase-chorus-1.0.2-mpc.zip` | Akai MPC | The `Proxi - VST - TriPhase Chorus` folder for the `VST2 Plugins` folder on a drive, plus `INSTALL.txt` |
+| `TriPhase-Chorus-Windows-Setup.zip` | Windows 10 / 11 | `TriPhase Chorus Setup 1.0.3.exe` (one-click installer: VST3 + VST2, tests itself after installing) and `How to install.txt` |
+| `TriPhase-Chorus-macOS.zip` | macOS 10.13+ | `TriPhase-Chorus-1.0.3.pkg` (installs VST3 + Audio Unit + VST2 for all users), the bundles for manual install, `INSTALL.txt` |
+| `triphase-chorus-1.0.3-mpc.zip` | Akai MPC | The `Proxi - VST - TriPhase Chorus` folder for the `VST2 Plugins` folder on a drive, plus `INSTALL.txt` |
 
 ## Images and audio
 
@@ -94,7 +94,7 @@ The .pkg is not signed with an Apple Developer ID:
 
 - **MPC:** passes the SDK's host simulator (20/20 checks, about 0.7 % CPU on a desktop). No report from real MPC hardware in the build notes yet.
 - **Mac:** the VST3 loaded and processed audio in Reason (1.0.0, before the panel existed). The panel, the AU and the VST2 have not been confirmed on a real Mac yet.
-- **Windows:** 1.0.2 installs VST3 + VST2 and tests both on the PC right after installing. The first real install was on a PC with an older Reason, using VST2; I have reports that it works, but confirm before publishing.
+- **Windows:** 1.0.3 installs VST3 + VST2 and tests both on the PC right after installing. The first real install was on a PC with an older Reason, using VST2; I have reports that it works, but confirm before publishing.
 - **Not signed:** neither the Windows installer nor the Mac package (see above).
 
 ## Licence and credits
