@@ -279,7 +279,7 @@ public:
     // that 1.0 = the NE571 0 dB point; kRef maps the host's full scale onto it.
     inline void process(float in, float& outL, float& outR)
     {
-        float x = inHp_.process(in) * s_.drive * (1.0f / kRef);
+        float x = clip(inHp_.process(in) * s_.drive * (1.0f / kRef));   // the input stage runs out of headroom when driven
         if (s_.compander) x = comp_.compress(x);
 
         // Knob moves glide (~30 ms), like the RC-filtered clock control voltage.
@@ -335,12 +335,23 @@ public:
         outR = (mid - side) * kRef;
     }
 
+    // Soft limit of the board's input stage: transparent below about half of kHeadroom, then a smooth cubic knee into a
+    // hard ceiling at kHeadroom (in NE571 units). The Drive control pushes the signal into it.
+    static inline float clip(float x)
+    {
+        const float u = x * (1.0f / kHeadroom);
+        if (u >= 1.0f) return kHeadroom * (2.0f / 3.0f);
+        if (u <= -1.0f) return -kHeadroom * (2.0f / 3.0f);
+        return kHeadroom * (u - u * u * u * (1.0f / 3.0f));
+    }
+
     double engineRate() const { return engineRate_; }
     float lastWet(int k) const { return last_[k] * kRef; }   // one BBD channel (tests)
     float centreDelayMs() const { return (float)((sx240::kStages / 2) / (clockCentre_ * engineRate_) * 1000.0); }
 
     // host full scale -> board level: -12 dBFS rms ~ NE571 0 dB point
     static constexpr float kRef = 0.25f;
+    static constexpr float kHeadroom = 8.0f;   // input stage clip point, NE571 units (+18 dB over 0 dB, i.e. +6 dBFS)
 
 private:
     inline float droopFix(float x)

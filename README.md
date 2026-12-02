@@ -141,8 +141,8 @@ The DLLs import only Windows system libraries (kernel32, user32, gdi32 and the U
 | 4 | Vibrato | 0–300 % | 100 % | How much of the fast LFO is mixed in. 100 % = the board's 4.7K : 39K mix |
 | 5 | Delay | 1–6 ms | 1.94 ms | Centre BBD delay, which sets the clock frequency. 1.94 ms is the estimated original |
 | 6 | Width | 0–150 % | 100 % | Stereo width. 100 % = L = a + b, R = b + c. 0 % = mono |
-| 7 | Drive | −12…+12 dB | 0 dB | Level into the compander and BBDs. Changes distortion and noise, not loudness |
-| 8 | Hiss | 0–300 % | 100 % | BBD noise. 100 % = the MN3009 datasheet noise level |
+| 7 | Drive | −12…+12 dB | 0 dB | Level into the board. Above 0 dB the input stage saturates: audible grit from about +6 dB on loud sources, at the same loudness |
+| 8 | Hiss | 0–300 % | 100 % | BBD noise. 0–100 % = up to the MN3009 datasheet level (inaudible under the compander, as on the real board); above 100 % it rises steeply to plain, breathing hiss at 300 % |
 | 9 | Compander | On/Off | On | NE571 2:1 compressor before the BBDs, 1:2 expanders after them |
 | 10 | Ensemble | On/Off | On | The SX-240's Ensemble button (crossfades to dry) |
 
