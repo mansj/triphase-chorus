@@ -57,7 +57,7 @@ static const TUID kControllerUID = INLINE_UID(0xd504b1fb, 0x684f4667, 0xb292b2a6
 
 static const char* kVendor = "Proxi";
 static const char* kName = "TriPhase Chorus";
-static const char* kVersion = "1.0.1";
+static const char* kVersion = "1.0.2";
 
 // ---------------------------------------------------------------------------
 // helpers

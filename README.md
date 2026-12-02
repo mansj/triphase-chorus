@@ -48,7 +48,7 @@ The folder contains both the 32-bit (`arm32`) and 64-bit (`arm64`) libraries, an
 
 ## Install on a Mac (VST3 + Audio Unit + VST2)
 
-Open **`build/mac/TriPhase-Chorus-1.0.1.pkg`**. It installs for all users:
+Open **`build/mac/TriPhase-Chorus-1.0.2.pkg`**. It installs for all users:
 - the **VST3** to `/Library/Audio/Plug-Ins/VST3`, for Reason, Cubase, Live, Bitwig, Studio One, Reaper and others;
 - the **Audio Unit** to `/Library/Audio/Plug-Ins/Components`, for Logic Pro, GarageBand, MainStage, Live and others;
 - the **VST2** to `/Library/Audio/Plug-Ins/VST`, for hosts that still load VST2.
@@ -103,7 +103,7 @@ The Mac VST2 has no custom editor (VST2 hosts show their parameter list); on Win
 
 `python3 "plugins/TriPhase Chorus/build_windows.py"` (runs on any OS) builds:
 
-- **`build/windows/TriPhase-Chorus-Windows-Setup.zip`**: the one-click installer `TriPhase Chorus Setup 1.0.1.exe` plus a plain-language `How to install.txt`. This is the one to give to people.
+- **`build/windows/TriPhase-Chorus-Windows-Setup.zip`**: the one-click installer `TriPhase Chorus Setup 1.0.2.exe` plus a plain-language `How to install.txt`. This is the one to give to people.
 - `build/windows/TriPhase-Chorus-Windows-VST3.zip`, for installing by hand: the `TriPhase Chorus.vst3` bundle (64-bit Intel/AMD in `Contents/x86_64-win`, ARM64 in `Contents/arm64-win`) and `VST2/TriPhase Chorus.dll`.
 
 **Which format:** VST3 for Reason 12.5 and newer and most current DAWs. VST2 for hosts without VST3, notably **Reason 9.5 to 12.2**. The VST2 file is the same 64-bit DLL as the VST3: on Windows its `VSTPluginMain` is wrapped by `desktop/vst2_editor.h`, so VST2 hosts also get the SX-240 panel, with knob moves sent to the host as automation. (The Mac VST2 has no editor; Mac hosts use the VST3 or AU.) A host that reads both formats lists the plugin twice; use the VST3.

@@ -166,7 +166,7 @@ private:
         info.name         = "TriPhase Chorus";
         info.vendor       = "Proxi";                 // == plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC('P', 'g', 'N', 'D');   // == plugin.json "uid"
-        info.version      = 1001;
+        info.version      = 1002;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
