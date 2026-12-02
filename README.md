@@ -37,6 +37,8 @@ All of it cross-compiles from Linux, macOS or Windows. The outputs land in `buil
 
 The folder contains both the 32-bit (`arm32`) and 64-bit (`arm64`) libraries, and each MPC loads the one that matches its CPU.
 
+**The MPC screen** (`ui.json`) matches the desktop panel: black, with white section bars and red controls. The first three columns are the three Q-Link groups: **MODULATION** (Depth, Rate, Vibrato, Delay), **CHARACTER** (Width, Drive, Hiss, Compander) and **LEVEL** (Mix and Output faders, Ensemble). The fourth column carries the PROXI and TRIPHASE CHORUS lettering. The eight programs are in the MPC's own preset selector. The background is `assets/mpc_background.png`, drawn by `python3 desktop/tools/make_mpc_background.py` from `site/panel@2x.png` (needs Pillow). The MPC shows its standard "External plugin" icon for every third-party plugin, so the plugin has no icon of its own there.
+
 **MPC Sample** (firmware v1.4.0 or later):
 - **Enable plugins:** MIDI Config → Dev Enhancements (Beta) → turn on Dev Enhancements (Beta), then Custom Plug-In Support.
 - **Install:** copy the same folder to `VST2 Plugins` on the microSD card in SD Card Access mode.
