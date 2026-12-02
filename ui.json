@@ -1,29 +1,69 @@
 {
-  "kit": { "theme": "mpc-red", "accent": "ffff3322" },
+  "kit": {
+    "theme": "mpc-red",
+    "accent": "ffff3322"
+  },
   "qlinkGroups": "columns",
   "pages": [
     {
       "name": "ENSEMBLE",
       "background": "mpc_background.png",
       "controls": [
-        { "param": "Depth",     "widget": "knob" },
-        { "param": "Width",     "widget": "knob" },
-        { "param": "Mix",       "widget": "fader" },
+        {
+          "param": "Depth",
+          "widget": "knob"
+        },
+        {
+          "param": "Width",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix",
+          "widget": "fader"
+        },
         "empty",
-        { "param": "Rate",      "widget": "knob" },
-        { "param": "Drive",     "widget": "knob", "polarity": "bipolar" },
-        { "param": "Output",    "widget": "fader", "polarity": "unipolar" },
+        {
+          "param": "Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Output",
+          "widget": "fader",
+          "polarity": "unipolar"
+        },
         "empty",
-        { "param": "Vibrato",   "widget": "knob" },
-        { "param": "Hiss",      "widget": "knob" },
-        { "param": "Ensemble",  "widget": "switch" },
+        {
+          "param": "Vibrato",
+          "widget": "knob"
+        },
+        {
+          "param": "Hiss",
+          "widget": "knob"
+        },
         "empty",
-        { "param": "Delay",     "widget": "knob" },
-        { "param": "Compander", "widget": "switch" },
+        "empty",
+        {
+          "param": "Delay",
+          "widget": "knob"
+        },
+        {
+          "param": "Compander",
+          "widget": "switch"
+        },
         "empty",
         "empty"
       ]
     }
   ],
-  "style": { "background": "ff0b0b0c", "text": "ffefefef", "muted": "ff8a8a8a", "accent": "ffff3322" }
+  "style": {
+    "background": "ff0b0b0c",
+    "text": "ffefefef",
+    "muted": "ff8a8a8a",
+    "accent": "ffff3322"
+  }
 }

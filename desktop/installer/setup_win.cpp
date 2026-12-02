@@ -49,7 +49,7 @@
 #include "probe.h"
 
 #ifndef TRIPHASE_SETUP_VERSION
-#define TRIPHASE_SETUP_VERSION "1.0.2"
+#define TRIPHASE_SETUP_VERSION "1.0.3"
 #endif
 #define TP_WIDEN2(x) L##x
 #define TP_WIDEN(x) TP_WIDEN2(x)

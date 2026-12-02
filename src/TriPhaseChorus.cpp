@@ -184,10 +184,10 @@ private:
         s.delayMs   = get(kDelay);
         s.drive     = 1.0f;                        // applied per sample in process()
         // Hiss: 0-100 % scales the datasheet noise linearly (100 % = the real chip, buried under the compander).
-        // Above 100 % it rises steeply, to +60 dB in the chip at 300 %, so the top of the range is plain,
-        // breathing BBD hiss. (The expander doubles any change in dB, hence the gentler curve towards 200 %.)
+        // Above 100 % it rises 20 dB per 100 %, to +40 dB in the chip at 300 %: there the hiss sits about 35 dB
+        // under a loud chord and 20 dB under a quiet tone, clearly audible without drowning the music.
         const float hiss = get(kHiss) * 0.01f;
-        s.noise     = hiss <= 1.0f ? hiss : std::pow(1000.0f, std::pow((hiss - 1.0f) * 0.5f, 0.7f));
+        s.noise     = hiss <= 1.0f ? hiss : std::pow(100.0f, (hiss - 1.0f) * 0.5f);
         s.compander = getBool(kCompander);
         s.width     = get(kWidth) * 0.01f;
         engine_.setSettings(s);

@@ -38,7 +38,7 @@ The result is the wide, shimmering, slightly noisy ensemble sound of early-80s s
 | Delay | 1–6 ms | 1.94 ms | Centre BBD delay (sets the BBD clock) |
 | Width | 0–150 % | 100 % | Stereo width. 100 % = the SX-240's L/R summing, 0 % = mono |
 | Drive | −12 … +12 dB | 0 dB | Level into the board: above 0 dB the input stage saturates, audible from about +6 dB on loud sources; same loudness |
-| Hiss | 0–300 % | 100 % | BBD noise. 100 % = the MN3009 datasheet level (buried by the compander); rises steeply above 100 % to plain hiss at 300 % |
+| Hiss | 0–300 % | 100 % | BBD noise. 100 % = the MN3009 datasheet level (buried by the compander); rises 20 dB per 100 % above that, to clearly audible hiss at 300 % |
 | Compander | On / Off | On | The NE571 noise-reduction compander around the BBDs |
 | Ensemble | On / Off | On | The SX-240's Ensemble button |
 

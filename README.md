@@ -37,7 +37,7 @@ All of it cross-compiles from Linux, macOS or Windows. The outputs land in `buil
 
 The folder contains both the 32-bit (`arm32`) and 64-bit (`arm64`) libraries, and each MPC loads the one that matches its CPU.
 
-**The MPC screen** (`ui.json`) matches the desktop panel: black, with white section bars and red controls. The first three columns are the three Q-Link groups: **MODULATION** (Depth, Rate, Vibrato, Delay), **CHARACTER** (Width, Drive, Hiss, Compander) and **LEVEL** (Mix and Output faders, Ensemble). The fourth column carries the PROXI and TRIPHASE CHORUS lettering. The eight programs are in the MPC's own preset selector. The background is `assets/mpc_background.png`, drawn by `python3 desktop/tools/make_mpc_background.py` from `site/panel@2x.png` (needs Pillow). The MPC shows its standard "External plugin" icon for every third-party plugin, so the plugin has no icon of its own there.
+**The MPC screen** (`ui.json`) matches the desktop panel: black, with white section bars and red controls. The first three columns are the three Q-Link groups: **MODULATION** (Depth, Rate, Vibrato, Delay), **CHARACTER** (Width, Drive, Hiss, Compander) and **LEVEL** (Mix and Output faders). Ensemble (the SX-240's on/off button) is left off the MPC screen, because the MPC's own effect bypass does the same; it is still saved and automatable. The fourth column carries the PROXI and TRIPHASE CHORUS lettering. The eight programs are in the MPC's own preset selector. The background is `assets/mpc_background.png`, drawn by `python3 desktop/tools/make_mpc_background.py` from `site/panel@2x.png` (needs Pillow). The MPC shows its standard "External plugin" icon for every third-party plugin, so the plugin has no icon of its own there.
 
 **MPC Sample** (firmware v1.4.0 or later):
 - **Enable plugins:** MIDI Config → Dev Enhancements (Beta) → turn on Dev Enhancements (Beta), then Custom Plug-In Support.
@@ -142,7 +142,7 @@ The DLLs import only Windows system libraries (kernel32, user32, gdi32 and the U
 | 5 | Delay | 1–6 ms | 1.94 ms | Centre BBD delay, which sets the clock frequency. 1.94 ms is the estimated original |
 | 6 | Width | 0–150 % | 100 % | Stereo width. 100 % = L = a + b, R = b + c. 0 % = mono |
 | 7 | Drive | −12…+12 dB | 0 dB | Level into the board. Above 0 dB the input stage saturates: audible grit from about +6 dB on loud sources, at the same loudness |
-| 8 | Hiss | 0–300 % | 100 % | BBD noise. 0–100 % = up to the MN3009 datasheet level (inaudible under the compander, as on the real board); above 100 % it rises steeply to plain, breathing hiss at 300 % |
+| 8 | Hiss | 0–300 % | 100 % | BBD noise. 0–100 % = up to the MN3009 datasheet level (inaudible under the compander, as on the real board); above 100 % it rises 20 dB per 100 %, to clearly audible, breathing hiss at 300 % |
 | 9 | Compander | On/Off | On | NE571 2:1 compressor before the BBDs, 1:2 expanders after them |
 | 10 | Ensemble | On/Off | On | The SX-240's Ensemble button (crossfades to dry) |
 
