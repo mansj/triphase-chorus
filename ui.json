@@ -1,0 +1,63 @@
+{
+  "kit": "amber",
+  "qlinkGroups": "columns",
+  "pages": [
+    {
+      "name": "ENSEMBLE",
+      "controls": [
+        {
+          "param": "Depth",
+          "widget": "knob"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Mix",
+          "widget": "fader"
+        },
+        "empty",
+        {
+          "param": "Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "Hiss",
+          "widget": "knob"
+        },
+        {
+          "param": "Width",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Vibrato",
+          "widget": "knob"
+        },
+        {
+          "param": "Compander",
+          "widget": "switch"
+        },
+        {
+          "param": "Output",
+          "widget": "fader"
+        },
+        "empty",
+        {
+          "param": "Delay",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Ensemble",
+          "widget": "switch"
+        },
+        "empty"
+      ]
+    }
+  ],
+  "style": {
+    "background": "ff1e1d1e"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "TriPhase Chorus",
+  "manufacturer": "Proxi",
+  "version": "1.0.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "PgND",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "TriPhase",
+  "knobs": [
+    {
+      "parameter": 2,
+      "label": "Depth"
+    },
+    {
+      "parameter": 3,
+      "label": "Rate"
+    },
+    {
+      "parameter": 1,
+      "label": "Mix"
+    }
+  ],
+  "shiftKnobs": [
+    {
+      "parameter": 4,
+      "label": "Vibrato"
+    },
+    {
+      "parameter": 5,
+      "label": "Delay"
+    },
+    {
+      "parameter": 7,
+      "label": "Drive"
+    }
+  ],
+  "file32": "VST/triphase-chorus-arm32.so",
+  "file64": "VST/triphase-chorus-arm64.so",
+  "description": "Circuit model of the Kawai SX-240 triple-phase BBD ensemble: three MN3009 bucket brigades, two three-phase LFOs, NE571 compander.",
+  "author": "Proxi",
+  "url": "",
+  "license": "MIT"
+}

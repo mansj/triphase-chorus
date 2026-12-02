@@ -1,0 +1,12 @@
+--- !tapi-tbd
+# Link-time description of the macOS Objective-C runtime (/usr/lib/libobjc.A.dylib):
+# only the symbols the AU view factory (au_cocoa_view.m) refers to.
+tbd-version:     4
+targets:         [ x86_64-macos, arm64-macos ]
+install-name:    '/usr/lib/libobjc.A.dylib'
+current-version: 228
+exports:
+  - targets:         [ x86_64-macos, arm64-macos ]
+    symbols:         [ __objc_empty_cache, _objc_msgSend, _objc_msgSendSuper2 ]
+    objc-classes:    [ NSObject ]
+...
