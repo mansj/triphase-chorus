@@ -86,16 +86,14 @@ Windows SmartScreen warns the first time:
 
 ### Mac
 
-The .pkg is not signed with an Apple Developer ID:
-- macOS 15 and later: open it, click Done, then System Settings → Privacy & Security → **Open Anyway**.
-- macOS 14 and earlier: Control-click → Open → Open.
+The .pkg and the plugins are signed with Proxi's Apple Developer ID and notarized by Apple: macOS opens the installer without a warning.
 
 ## Status (check before publishing)
 
 - **MPC:** passes the SDK's host simulator (20/20 checks, about 0.7 % CPU on a desktop). No report from real MPC hardware in the build notes yet.
 - **Mac:** the VST3 loaded and processed audio in Reason (1.0.0, before the panel existed). The panel, the AU and the VST2 have not been confirmed on a real Mac yet.
 - **Windows:** 1.0.3 installs VST3 + VST2 and tests both on the PC right after installing. The first real install was on a PC with an older Reason, using VST2; I have reports that it works, but confirm before publishing.
-- **Not signed:** neither the Windows installer nor the Mac package (see above).
+- **Signing:** the Mac package and plugins are Developer ID signed and notarized (from 1.0.3). The Windows installer is not signed (see above).
 
 ## Licence and credits
 

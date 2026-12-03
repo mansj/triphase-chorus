@@ -57,20 +57,18 @@ In **Reason**, quit and restart it after installing, because it scans for plugin
 
 Both are universal (Apple Silicon and Intel), macOS 10.13 or later. In Logic Pro it is under **Audio Units → Proxi → TriPhase Chorus**. Use it in Stereo, or Mono → Stereo on a mono channel (the SX-240 ensemble is mono in, stereo out).
 
-The installer is not signed with an Apple Developer ID, so macOS blocks it the first time:
-- **macOS 15 (Sequoia) and later:** double-click it, click Done, then open System Settings → Privacy & Security and click **Open Anyway**.
-- **macOS 14 and earlier:** Control-click the .pkg, choose Open, then Open.
+The installer and the three plugins are signed with Proxi's Apple **Developer ID** and **notarized** by Apple, so macOS opens the .pkg without a Gatekeeper warning.
 
 What the installer does (its `postinstall` script):
-1. copies the three bundles into place;
-2. signs them ad hoc with the Mac's own `codesign` (Apple Silicon only runs signed code);
-3. clears the quarantine flag;
-4. removes a copy of the VST you installed by hand earlier, so it doesn't show up twice;
-5. restarts the Audio Unit registry, so Logic sees the plugin without a reboot.
+1. copies the three bundles into place (their signatures and notarization tickets come with them);
+2. clears the quarantine flag;
+3. removes a copy of the VST you installed by hand earlier, so it doesn't show up twice;
+4. restarts the Audio Unit registry, so Logic sees the plugin without a reboot.
 
 A log goes to `/tmp/TriPhaseChorus-install.log`. `build/mac/TriPhase-Chorus-macOS.zip` holds the .pkg, both bundles and `INSTALL.txt` with manual-install and uninstall steps.
 
-How it is built: `python3 "plugins/TriPhase Chorus/build_mac.py"` (works on Linux, macOS or Windows).
+How it is built: `python3 "plugins/TriPhase Chorus/build_mac.py"`.
+- **Signing (macOS):** the bundles are signed with "Developer ID Application" (hardened runtime), notarized with `notarytool` and stapled; then the .pkg is built with `pkgbuild`/`productbuild`, signed with "Developer ID Installer", notarized and stapled. It needs both certificates in the keychain and a notarytool keychain profile named `proxi-notary` (set `NOTARY_PROFILE` to use another): `xcrun notarytool store-credentials proxi-notary --apple-id <email> --team-id <team>`. `--no-notarize` signs only; `--no-sign` (and any build on Linux or Windows) makes the old unsigned installer, which signs the plugins ad hoc on the target Mac and needs "Open Anyway" the first time.
 - **One binary for all three formats:** a single universal binary is cross-compiled with the SDK's Zig toolchain from `desktop/desktop_plugin.cpp` and serves as the VST2, the AU and the VST3.
 - **The VST3 wrapper** (`desktop/vst3_wrapper.cpp`) is a standard processor + controller VST3 built on Steinberg's interface headers only (VST 3.8.1, MIT licence, vendored in `desktop/vst3sdk/`). It passes Steinberg's own validator: 47/47 tests, and 537/537 in extensive mode (run on a Linux build of the same code).
 - **The AU wrapper** (`desktop/au_wrapper.cpp`) is a clean-room Audio Unit v2 implementation around the same DSP object the MPC build uses.

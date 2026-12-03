@@ -24,8 +24,18 @@ How:
     signs them with the Mac's own codesign (Apple Silicon requires a signature;
     signing on the target also seals the bundle), clears quarantine and
     refreshes the Audio Unit registry so Logic sees the plugin straight away.
-  * The installer is not signed with an Apple Developer ID, so macOS asks for
-    confirmation the first time it is opened (see INSTALL.txt).
+  * Signing (macOS only, automatic when the identities are in the keychain):
+    the bundles are signed with "Developer ID Application" (hardened runtime,
+    secure timestamp), notarized with notarytool and stapled; then the .pkg is
+    built with pkgbuild/productbuild, signed with "Developer ID Installer",
+    notarized and stapled. Gatekeeper then opens both without a warning.
+      notarytool keychain profile:  NOTARY_PROFILE (default "proxi-notary"),
+        created once with  xcrun notarytool store-credentials proxi-notary ...
+      identities: found by name, or set DEVELOPER_ID_APP / DEVELOPER_ID_INSTALLER
+      --no-sign       unsigned build (the postinstall then signs ad hoc on the target)
+      --no-notarize   sign only (quick local test builds)
+    Without the identities (or on Linux/Windows) the build falls back to the
+    unsigned installer, which macOS asks to confirm the first time it is opened.
 """
 import gzip
 import hashlib
@@ -48,6 +58,7 @@ SLUG = "triphase-chorus"
 TARGETS = [("aarch64-macos.11.0", 14), ("x86_64-macos.10.13", 12)]   # (zig target, fat alignment 2^n)
 AU_TYPE, AU_SUBTYPE, AU_MANU = "aufx", "PgND", "Prxi"                  # must match desktop/au_wrapper.cpp
 PKG_ID = "com.proxi.triphase-chorus"
+NOTARY_PROFILE = os.environ.get("NOTARY_PROFILE", "proxi-notary")
 
 
 def zig_cmd():
@@ -191,6 +202,10 @@ def xar(tree):
     return header + toc_z + bytes(heap)
 
 
+ADHOC_SIGN = ('    # Unsigned build: Apple Silicon only runs signed code, so sign ad hoc here.\n'
+              '    /usr/bin/codesign --force --sign - "$B" >> "$LOG" 2>&1 || echo "codesign failed for $B" >> "$LOG"')
+KEEP_SIGNATURE = '    : # signed with Developer ID and notarized: keep that signature'
+
 POSTINSTALL = r"""#!/bin/sh
 # TriPhase Chorus installer: copies the VST3, AU and VST2 into /Library/Audio/Plug-Ins.
 # $3 is the target volume ("/" for the startup disk).
@@ -213,10 +228,9 @@ rm -rf "${AU_DIR:?}/${AU:?}" "${VST_DIR:?}/${VST:?}" "${VST3_DIR:?}/${VST3:?}"
 chown -R root:wheel "$AU_DIR/$AU" "$VST_DIR/$VST" "$VST3_DIR/$VST3"
 chmod -R 755 "$AU_DIR/$AU" "$VST_DIR/$VST" "$VST3_DIR/$VST3"
 
-# Apple Silicon only runs signed code: sign ad hoc here (this also seals the bundles).
 for B in "$AU_DIR/$AU" "$VST_DIR/$VST" "$VST3_DIR/$VST3"; do
     /usr/bin/xattr -cr "$B" >> "$LOG" 2>&1
-    /usr/bin/codesign --force --sign - "$B" >> "$LOG" 2>&1 || echo "codesign failed for $B" >> "$LOG"
+@ADHOC@
 done
 
 # A copy installed by hand earlier (from the zip) would show up twice in hosts: remove it.
@@ -253,7 +267,7 @@ WELCOME = """<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 """
 
 
-def build_pkg(manifest, bundles, path):
+def build_pkg(manifest, bundles, path, installer_id=None):
     version = manifest["version"]
     stage = os.path.join(OUT, "_pkgscripts")
     if os.path.isdir(stage):
@@ -262,10 +276,11 @@ def build_pkg(manifest, bundles, path):
     for b in bundles:
         shutil.copytree(b, os.path.join(stage, "payload", os.path.basename(b)))
     with open(os.path.join(stage, "postinstall"), "w", newline="\n") as fh:
-        fh.write(POSTINSTALL)
+        fh.write(POSTINSTALL.replace("@ADHOC@", KEEP_SIGNATURE if installer_id else ADHOC_SIGN))
     os.chmod(os.path.join(stage, "postinstall"), 0o755)
-    scripts = gzip.compress(cpio_odc(stage), 9, mtime=0)
-    shutil.rmtree(stage)
+    if not installer_id:
+        scripts = gzip.compress(cpio_odc(stage), 9, mtime=0)
+        shutil.rmtree(stage)
     kbytes = (os.path.getsize(os.path.join(bundles[0], "Contents", "MacOS", SLUG)) * len(bundles)) // 1024 + 16
     package_info = ('<?xml version="1.0" encoding="utf-8"?>\n'
                     '<pkg-info format-version="2" identifier="%s" version="%s" install-location="/" auth="root" '
@@ -285,6 +300,27 @@ def build_pkg(manifest, bundles, path):
                     '    <pkg-ref id="%(id)s" version="%(v)s" installKBytes="%(kb)d" onConclusion="none">#core.pkg</pkg-ref>\n'
                     '</installer-gui-script>\n') % {"id": PKG_ID, "v": version, "kb": kbytes}
     welcome = (WELCOME % {"version": version}).encode()
+    if installer_id:
+        # macOS: let Apple's tools write and sign the archive.
+        work = os.path.join(OUT, "_pkgwork")
+        if os.path.isdir(work):
+            shutil.rmtree(work)
+        os.makedirs(os.path.join(work, "resources", "en.lproj"))
+        for rel in ("welcome.html", os.path.join("en.lproj", "welcome.html")):
+            with open(os.path.join(work, "resources", rel), "wb") as fh:
+                fh.write(welcome)
+        with open(os.path.join(work, "Distribution"), "w") as fh:
+            fh.write(distribution)
+        subprocess.run(["pkgbuild", "--nopayload", "--scripts", stage, "--identifier", PKG_ID,
+                        "--version", version, os.path.join(work, "core.pkg")], check=True)
+        if os.path.exists(path):
+            os.remove(path)
+        subprocess.run(["productbuild", "--distribution", os.path.join(work, "Distribution"),
+                        "--resources", os.path.join(work, "resources"), "--package-path", work,
+                        "--sign", installer_id, "--timestamp", path], check=True)
+        shutil.rmtree(work)
+        shutil.rmtree(stage)
+        return
     tree = [
         ("Distribution", distribution.encode()),
         ("Resources", [("welcome.html", welcome), ("en.lproj", [("welcome.html", welcome)])]),
@@ -294,9 +330,57 @@ def build_pkg(manifest, bundles, path):
         fh.write(xar(tree))
 
 
-INSTALL_TXT = """TriPhase Chorus %(version)s (Proxi) - macOS: VST3 + Audio Unit + VST2, universal (Apple Silicon + Intel), macOS 10.13+
+# ---------------------------------------------------------------------------
+# Developer ID signing + notarization (macOS only)
+# ---------------------------------------------------------------------------
+def find_identity(kind, env, policy):
+    if os.environ.get(env):
+        return os.environ[env]
+    cmd = ["security", "find-identity", "-v"] + (["-p", policy] if policy else [])
+    out = subprocess.run(cmd, capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if '"%s: ' % kind in line:
+            return line.split('"')[1]
+    return None
 
-EASIEST: open TriPhase-Chorus-%(version)s.pkg and follow the installer.
+
+def codesign(bundle, identity):
+    subprocess.run(["codesign", "--force", "--options", "runtime", "--timestamp",
+                    "--sign", identity, bundle], check=True)
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", bundle], check=True)
+
+
+def notarize(path):
+    """Submit a .zip/.pkg to Apple's notary service and wait for the verdict."""
+    print("notarizing", os.path.basename(path), "(usually a few minutes)")
+    r = subprocess.run(["xcrun", "notarytool", "submit", path, "--keychain-profile", NOTARY_PROFILE,
+                        "--wait", "--output-format", "json"], capture_output=True, text=True)
+    try:
+        result = json.loads(r.stdout)
+    except ValueError:
+        sys.exit("notarytool failed:\n" + r.stdout + r.stderr +
+                 "\n(no keychain profile? run: xcrun notarytool store-credentials %s ...)" % NOTARY_PROFILE)
+    print("  ", result.get("status"), result.get("id"))
+    if result.get("status") != "Accepted":
+        subprocess.run(["xcrun", "notarytool", "log", result.get("id", ""), "--keychain-profile", NOTARY_PROFILE])
+        sys.exit("notarization was not accepted")
+
+
+def staple(path):
+    subprocess.run(["xcrun", "stapler", "staple", path], check=True)
+
+
+INSTALL_SIGNED = """EASIEST: open TriPhase-Chorus-%(version)s.pkg and follow the installer.
+  The installer and the plugins are signed with Proxi's Apple Developer ID and notarized by Apple.
+
+BY HAND (this zip):
+  Copy "TriPhase Chorus.vst3"      to /Library/Audio/Plug-Ins/VST3/         (Reason, Cubase, Live, Bitwig, ...)
+  Copy "TriPhase Chorus.component" to /Library/Audio/Plug-Ins/Components/   (Logic, GarageBand, ...)
+  Copy "TriPhase Chorus.vst"       to /Library/Audio/Plug-Ins/VST/          (VST2 hosts)
+  Then, so Logic sees the new Audio Unit straight away, run in Terminal:  killall -9 AudioComponentRegistrar
+"""
+
+INSTALL_UNSIGNED = """EASIEST: open TriPhase-Chorus-%(version)s.pkg and follow the installer.
   The installer is not signed with an Apple Developer ID, so the first time macOS refuses to open it:
     - macOS 15 (Sequoia) and later: double-click it once, click Done, then open
       System Settings > Privacy & Security, scroll down and click "Open Anyway".
@@ -311,7 +395,11 @@ BY HAND (this zip):
     sudo xattr -cr "/Library/Audio/Plug-Ins/VST3/TriPhase Chorus.vst3"
     sudo codesign --force --sign - "/Library/Audio/Plug-Ins/VST3/TriPhase Chorus.vst3"
   and finally:  killall -9 AudioComponentRegistrar
+"""
 
+INSTALL_TXT = """TriPhase Chorus %(version)s (Proxi) - macOS: VST3 + Audio Unit + VST2, universal (Apple Silicon + Intel), macOS 10.13+
+
+%(install)s
 REASON: quit and restart Reason after installing (it scans plugins at launch). The plugin is in the
   browser under Effects > Proxi (VST3 and VST2 both appear; you can hide one in Preferences > Plugins).
   If it is missing, check Reason > Preferences > Plugins: it lists every plugin found and whether it failed.
@@ -325,6 +413,16 @@ UNINSTALL: delete the bundles from /Library/Audio/Plug-Ins/VST3, /Library/Audio/
 
 
 def main():
+    sign = sys.platform == "darwin" and "--no-sign" not in sys.argv
+    app_id = installer_id = None
+    if sign:
+        app_id = find_identity("Developer ID Application", "DEVELOPER_ID_APP", "codesigning")
+        installer_id = find_identity("Developer ID Installer", "DEVELOPER_ID_INSTALLER", None)
+        if not (app_id and installer_id):
+            sys.exit("Developer ID Application/Installer certificates not found in the keychain.\n"
+                     "Create them in Xcode > Settings > Accounts > Manage Certificates, or build with --no-sign.")
+        print("signing as", app_id, "/", installer_id)
+    notarize_on = sign and "--no-notarize" not in sys.argv
     manifest = json.load(open(os.path.join(HERE, "plugin.json")))
     name, uid, version = manifest["name"], manifest["uid"], manifest["version"]
     os.makedirs(OUT, exist_ok=True)
@@ -384,8 +482,33 @@ def main():
         '<key>LSMinimumSystemVersion</key><string>10.13</string>\n') % (SLUG, PKG_ID, name, version, version),
         "BNDL????")
 
+    if sign:
+        for b in (vst3, au, vst):
+            codesign(b, app_id)
+        if notarize_on:
+            # One submission covers all three bundles (ditto -c takes one source: stage them).
+            bz = os.path.join(OUT, "_notarize-bundles.zip")
+            stage = os.path.join(OUT, "_notarize")
+            if os.path.isdir(stage):
+                shutil.rmtree(stage)
+            os.makedirs(stage)
+            for b in (vst3, au, vst):
+                subprocess.run(["ditto", b, os.path.join(stage, os.path.basename(b))], check=True)
+            subprocess.run(["ditto", "-c", "-k", stage, bz], check=True)
+            shutil.rmtree(stage)
+            notarize(bz)
+            os.remove(bz)
+            for b in (vst3, au, vst):
+                staple(b)
+
     pkg = os.path.join(OUT, "TriPhase-Chorus-%s.pkg" % version)
-    build_pkg(manifest, [vst3, au, vst], pkg)
+    build_pkg(manifest, [vst3, au, vst], pkg, installer_id if sign else None)
+    if notarize_on:
+        notarize(pkg)
+        staple(pkg)
+        subprocess.run(["spctl", "--assess", "--type", "install", "-vv", pkg])
+        for b in (vst3, au, vst):
+            subprocess.run(["spctl", "--assess", "--type", "open", "--context", "context:primary-signature", "-vv", b])
 
     zpath = os.path.join(OUT, "TriPhase-Chorus-macOS.zip")
     old = os.path.join(OUT, "TriPhase-Chorus-macOS-VST2.zip")
@@ -401,7 +524,9 @@ def main():
                     info.external_attr = (os.stat(full).st_mode & 0xFFFF) << 16
                     info.compress_type = zipfile.ZIP_DEFLATED
                     z.writestr(info, open(full, "rb").read())
-        z.writestr("INSTALL.txt", INSTALL_TXT % {"version": version, "sub": AU_SUBTYPE, "manu": AU_MANU})
+        install = (INSTALL_SIGNED if sign else INSTALL_UNSIGNED) % {"version": version}
+        z.writestr("INSTALL.txt", INSTALL_TXT % {"version": version, "sub": AU_SUBTYPE, "manu": AU_MANU,
+                                                 "install": install})
     print("VST3:   ", vst3)
     print("AU:     ", au)
     print("VST2:   ", vst)
